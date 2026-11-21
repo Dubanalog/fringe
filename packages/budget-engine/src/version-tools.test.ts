@@ -1,5 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { type BudgetHistory, createBranch, goTo, recordChange, saveVersion, startHistory } from './history';
+import {
+  type BudgetHistory,
+  MAIN_BRANCH,
+  createBranch,
+  currentBudget,
+  findBranch,
+  findEntry,
+  goTo,
+  openBranch,
+  recordChange,
+  saveVersion,
+  setNotPicked,
+  startHistory,
+} from './history';
 import { setPercentage } from './percentages';
 import { newBudget } from './project';
 import { readOnlyNote, runVersionTool } from './version-tools';
@@ -74,6 +87,24 @@ describe('branch tools for the AI', () => {
     };
     expect(same.to).toBe('25-day shoot v1.0');
     expect(same.history.map((x) => x.change)).toEqual(['Add Overhead']);
+  });
+
+  it("opens another branch's latest, so the next change goes on it and nowhere else", () => {
+    const h = pilot();
+    const r = run(h, 'open_branch', { branch: 'pilot' });
+    expect(r.open).toBe(MAIN_BRANCH);
+    expect(r.result).toMatchObject({ showing: 'Pilot', point: 'latest', latestVersion: 'v1.1' });
+    const shot = h.branches.find((b) => b.name === '25-day shoot')!;
+    const before = findEntry(h, shot.head)!.budget;
+    const opened = openBranch(h, r.open!);
+    const changed = recordChange(opened, { ...currentBudget(opened), name: 'Pilot (new rates)' }, 'AI: rates');
+    expect(changed.entries.at(-1)!.branch).toBe(MAIN_BRANCH);
+    expect(findEntry(changed, findBranch(changed, shot.id)!.head)!.budget).toBe(before);
+
+    const passed = setNotPicked(h, shot.id, true);
+    expect(run(passed, 'open_branch', { branch: '25-day shoot' }).result).toMatchObject({ notPicked: true });
+    expect(() => run(h, 'open_branch', { branch: 'Nope' })).toThrow(/no branch called "Nope"/);
+    expect(() => run(h, 'open_branch', {})).toThrow(/Name the branch/);
   });
 
   it('starts a branch for the app to make, after checking it', () => {

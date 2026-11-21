@@ -41,7 +41,7 @@ import { CrewListView } from './budget/CrewListView';
 import { ReportsView } from './budget/ReportsView';
 import { GlobalKnowledge, KnowledgeView } from './budget/KnowledgeView';
 import { TabStrip } from './budget/TabStrip';
-import { type BudgetTab, type TabsAction, initialTabs, tabsReducer } from './budget/tabs';
+import { type BudgetTab, type TabsAction, initialTabs, tabTitle, tabsReducer } from './budget/tabs';
 import { FringeMark } from './FringeMark';
 import { SlidingHighlight } from './SlidingHighlight';
 import { ThemePicker } from './theme/ThemePicker';
@@ -311,6 +311,12 @@ export function App() {
               // At once, so the AI's next change goes on the new branch.
               latest.current = tabsReducer(latest.current, action);
             }
+            if (versionOutcome.open) {
+              const action: TabsAction = { type: 'openBranch', id: tab.id, branchId: versionOutcome.open };
+              dispatch(action);
+              // At once, so the AI's next change goes on that branch.
+              latest.current = tabsReducer(latest.current, action);
+            }
             if (versionOutcome.draft) {
               // Shows the filled-in form for the user to check and save.
               dispatch({ type: 'draftVersion', id: tab.id, draft: versionOutcome.draft });
@@ -331,7 +337,9 @@ export function App() {
             // is then, since the user may have changed it while deciding.
             const tabId = tab.id;
             const text = (outcome.label ?? call.name).replace(/^AI:\s*/, '');
-            const budgetName = tab.budget.name;
+            // With the branch, so the user knows which line the change goes on.
+            const budgetName = tabTitle(tab);
+            const branchAsked = tab.history.branch;
             setPanelOpen(true);
             const allowed = await new Promise<boolean>((resolve) => {
               deciders.current.set(call.id, resolve);
@@ -346,6 +354,13 @@ export function App() {
             if (!tab) {
               log(false, 'Budget closed');
               return { ok: false, error: 'The budget was closed before the change was allowed.' };
+            }
+            if (tab.history.branch !== branchAsked) {
+              log(false, 'Branch changed');
+              return {
+                ok: false,
+                error: `The user opened "${tabTitle(tab)}" before allowing it, so nothing was changed. Ask which branch it should go on.`,
+              };
             }
             // The user may have opened a version meanwhile.
             const lockedNow = readOnlyNote(tab.history);

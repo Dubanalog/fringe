@@ -652,6 +652,11 @@ shows each step it takes in plain words, and Working…. You can stop it at any 
   can undo it. The AI can't change a version or an earlier point either: it asks you to start a
   branch (it can start one once you name it and allow it) or to go back to the latest. It can
   save a version too, once you allow it.
+- The same change on several branches: ask, for example, "set the health fringe to 10% on every
+  branch still in play". The AI opens each branch's latest in turn and makes the change
+  there, and each card names the branch it's for ("Pilot · 25-day shoot"). Each change goes into
+  that branch's own history. Branches still aren't merged, and saved versions don't change. It
+  asks before changing a branch marked not picked.
 - New Chat starts over.
 - The terminal button opens Claude Code in a terminal, for people who prefer it.
 - Drag the panel's edge to make it wider; double-click the edge for the usual width.

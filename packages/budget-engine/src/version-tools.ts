@@ -47,6 +47,8 @@ export interface VersionToolOutcome {
   draft?: VersionDraft;
   /** A branch to start, and show, once the user allows it. */
   branch?: { name: string; fromEntryId: string };
+  /** A branch whose latest to show, by id, so the AI's next changes go on it. */
+  open?: string;
 }
 
 /** What the AI fills in on the "Save version" form; only the fields given. */
@@ -168,7 +170,7 @@ export const VERSION_TOOLS: readonly VersionTool[] = [
   {
     name: 'list_branches',
     description:
-      'Lists the budget\'s branches: the main line (named after the budget) and the named lines, each started from a saved version, e.g. "25-day shoot". Each has its own versions, numbered from v1.0. Gives where each started, its versions, its latest grand total, whether the user marked it not picked, and what the user is looking at now. Only a branch\'s latest can be changed; versions and earlier points stay as they were.',
+      'Lists the budget\'s branches: the main line (named after the budget) and the named lines, each started from a saved version, e.g. "25-day shoot". Each has its own versions, numbered from v1.0. Gives where each started, its versions, its latest grand total, whether the user marked it not picked, and what the user is looking at now. Only a branch\'s latest can be changed; versions and earlier points stay as they were. Your changes go on the branch showing; open_branch shows another.',
     inputSchema: obj({}),
     edits: false,
     run: (history) => {
@@ -241,6 +243,31 @@ export const VERSION_TOOLS: readonly VersionTool[] = [
           branch: made.branch.name,
           startedFrom: startedFrom(made.history, made.branch),
           note: 'The app now shows the new branch, and your changes go on it. Its versions are numbered from v1.0.',
+        },
+      };
+    },
+  },
+  {
+    name: 'open_branch',
+    description:
+      'Shows the latest of another branch (or the main line) in the app, so your next changes go on it, as when the user clicks "Open and work here". Use it when the user asks for the same change on several branches, e.g. a new fringe rate on every branch still in play: open each in turn and make the change there; each change is still allowed by the user and goes into that branch\'s own history. Branches are never merged: this only moves where you work. Check with the user before changing a branch marked not picked. Saved versions stay as they were.',
+    inputSchema: obj({ branch: str('The branch, as list_branches names it.') }, ['branch']),
+    edits: false,
+    run: (history, input) => {
+      if (typeof input['branch'] !== 'string' || !input['branch'].trim()) {
+        throw new ToolError('Name the branch to open, as list_branches names it.');
+      }
+      const branch = branchCalled(history, input['branch']);
+      const latest = versionsNewestFirst(versionsOn(history, branch.id))[0];
+      return {
+        open: branch.id,
+        result: {
+          showing: labelOf(history, branch),
+          point: 'latest',
+          latestVersion: latest ? `v${latest.number}` : null,
+          ...(branch.notPicked
+            ? { notPicked: true, note: 'The user marked this branch not picked. Ask before changing it.' }
+            : { note: 'The app now shows this branch\'s latest, and your changes go on it.' }),
         },
       };
     },

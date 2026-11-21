@@ -20,7 +20,10 @@ Fringe runs a small MCP server so an AI app can read and edit the budgets open i
   its versions and what the user is looking at. `create_branch` starts one from a saved version
   (the user allows it, as with an edit; to start from a branch's latest, the user saves a version
   there first) and shows it, so the AI's next edits go on
-  it. Each branch numbers its own versions, so `list_versions` and `update_version` take a
+  it. `open_branch` shows another branch's latest (no OK needed: it only moves where the AI
+  works), so the same change can be made on several branches in turn; each edit is still
+  allowed on its own, its card names the branch, and an edit is refused if the user opens another
+  branch before allowing it. Branches are never merged. Each branch numbers its own versions, so `list_versions` and `update_version` take a
   `branch`, and `compare_versions` a `fromBranch` and `toBranch`; left out, they mean the branch
   showing. When the user is looking at a version or an earlier point, edits are refused before
   they're asked about, with a note telling the AI to start a branch or ask the user to go back to

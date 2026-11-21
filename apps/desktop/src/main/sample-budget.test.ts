@@ -28,6 +28,15 @@ describe('the sample budget', () => {
     expect(SAMPLE_KNOWLEDGE['instructions.md']).toContain('made-up');
   });
 
+  it('gives the shoot days in the assumptions of every version and branch end', () => {
+    const points = [...history.versions.map((v) => v.entryId), ...history.branches.map((b) => b.head)];
+    for (const id of points) {
+      const { settings } = history.entries.find((e) => e.id === id)!.budget;
+      const shoot = settings.globals.find((g) => g.name === 'SHOOT')!.value;
+      expect(settings.assumptions).toContain(`${shoot} shoot days`);
+    }
+  });
+
   it('opens again as it was written, with a file for each other branch', () => {
     const pieces = new Map<string, string>();
     const lines = historyEvents(history, history.entries.at(-1)!.at).map((event) => {

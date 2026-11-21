@@ -405,16 +405,7 @@ export function sampleHistory(): BudgetHistory {
     includeFringes: true,
     account: '9900',
   });
-  run(
-    'set_assumptions',
-    {
-      html:
-        '<h2>Schedule</h2><ul><li>4 weeks prep, 25 shoot days (5-day weeks), 1 week wrap.</li><li>10-hour days, 50-hour weeks.</li></ul>' +
-        '<h2>Locations</h2><ul><li>Shot entirely in-state; all below-the-line spend qualifies for the state credit.</li><li>Credit sold at 90¢ on the dollar.</li></ul>' +
-        '<h2>Fringes</h2><ul><li>This is a sample budget. Every fringe rate in it is a made-up round number, not a real union or payroll rate.</li></ul>',
-    },
-    'AI: drafted the assumptions',
-  );
+  run('set_assumptions', { html: assumptions(25) }, 'AI: drafted the assumptions');
 
   version(
     '1.0',
@@ -453,6 +444,7 @@ export function sampleHistory(): BudgetHistory {
   // The studio's cut.
   day = new Date('2026-10-27T15:00:00Z');
   run('set_global', { name: 'SHOOT', value: '22' }, 'SHOOT = 22', 3);
+  run('set_assumptions', { html: assumptions(22) }, 'Assumptions: 22 shoot days');
   run('update_lines', { account: '5401', lines: [{ line: 1, rate: 80000 }] }, 'Rate on 5401 line 1');
   run('delete_lines', { account: '3002', lines: [3] }, 'Deleted a line in 3002');
   run('update_lines', { account: '3501', lines: [{ line: 1, amount: 6 }] }, 'Amount on 3501 line 1');
@@ -486,6 +478,7 @@ export function sampleHistory(): BudgetHistory {
   history = cut.history;
   budget = history.entries[history.current]!.budget;
   run('set_global', { name: 'SHOOT', value: '20' }, 'SHOOT = 20');
+  run('set_assumptions', { html: assumptions(20) }, 'Assumptions: 20 shoot days');
   history = setNotPicked(history, cut.branch.id, true);
   history = openBranch(history, MAIN_BRANCH);
   budget = history.entries[history.current]!.budget;
@@ -495,6 +488,15 @@ export function sampleHistory(): BudgetHistory {
   run('set_percentage', { name: 'Completion Bond', percent: 2, account: '9810' });
   run('update_lines', { account: '3701', lines: [{ line: 1, rate: 35 }] }, 'AI: catering 35 a head');
   return history;
+}
+
+/** The sample's assumptions for a schedule of this many shoot days, kept in step with SHOOT. */
+function assumptions(shootDays: number): string {
+  return (
+    `<h2>Schedule</h2><ul><li>4 weeks prep, ${shootDays} shoot days (5-day weeks), 1 week wrap.</li><li>10-hour days, 50-hour weeks.</li></ul>` +
+    '<h2>Locations</h2><ul><li>Shot entirely in-state; all below-the-line spend qualifies for the state credit.</li><li>Credit sold at 90¢ on the dollar.</li></ul>' +
+    '<h2>Fringes</h2><ul><li>This is a sample budget. Every fringe rate in it is a made-up round number, not a real union or payroll rate.</li></ul>'
+  );
 }
 
 /** The files in the sample's Knowledge folder, by name. */

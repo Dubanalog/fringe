@@ -196,7 +196,7 @@ The Budget page shows the three levels from section 1:
 
 ![The topsheet: categories with their fringes and totals, grouped into above-the-line and below-the-line](images/topsheet.png)
 
-Open a row by clicking the › at its left, pressing Ctrl+Enter, or double-clicking it. The
+Open a row by clicking the › at its left, pressing Ctrl+Enter (⌘Return on a Mac), or double-clicking it. The
 toolbar sets what a double-click on the number or description does: Edit the cell or
 Open the row. Ctrl+PgUp / Ctrl+PgDn, or the buttons at the top, move to the previous or
 next category or account without going back up.
@@ -209,15 +209,18 @@ program, the AI can convert it for you (section 12).
 
 The grid works like a spreadsheet:
 
-| To                      | Do this                           |
-| ----------------------- | --------------------------------- |
-| Edit a cell             | Start typing, or press F2 / Enter |
-| Cancel an edit          | Esc                               |
-| Add a row below / above | Ins / Shift+Ins                   |
-| Delete a row            | Ctrl+Del                          |
-| Select several lines    | Shift+click or Ctrl+click         |
-| Copy / paste            | Ctrl+C / Ctrl+V                   |
-| More options            | Right-click a row                 |
+| To                      | Windows                           | Mac                                 |
+| ----------------------- | --------------------------------- | ----------------------------------- |
+| Edit a cell             | Start typing, or press F2 / Enter | Start typing, or press Return       |
+| Cancel an edit          | Esc                               | Esc                                 |
+| Add a row below / above | Ins / Shift+Ins                   | ⌥Return / ⌥⇧Return                  |
+| Delete a row            | Ctrl+Del                          | ⌘Delete                             |
+| Select several lines    | Shift+click or Ctrl+click         | ⇧-click or ⌘-click                  |
+| Copy / paste            | Ctrl+C / Ctrl+V                   | ⌘C / ⌘V                             |
+| More options            | Right-click a row                 | Right-click or Control-click a row  |
+
+Every row action is also on the right-click menu: Insert Above, Insert Below, Delete and more.
+On a Mac trackpad, right-click is a two-finger click (or Control-click).
 
 ### Detail lines
 
@@ -732,24 +735,26 @@ Settings (bottom of the sidebar) holds what applies to the whole app:
 
 ## Keyboard shortcuts
 
-On a Mac, use ⌘ where it says Ctrl (except Ctrl+Tab).
+| Action                              | Windows               | Mac                       |
+| ----------------------------------- | --------------------- | ------------------------- |
+| Open a budget folder                | Ctrl+O                | ⌘O                        |
+| Import a .fringe file               | Ctrl+I                | ⌘I                        |
+| Next budget tab                     | Ctrl+Tab              | Control+Tab               |
+| Open or close the AI panel          | Ctrl+J                | ⌘J                        |
+| Open the selected row               | Ctrl+Enter            | ⌘Return                   |
+| Back / forward                      | Alt+← / Alt+→         | ⌥← / ⌥→                   |
+| Previous / next category or account | Ctrl+PgUp / Ctrl+PgDn | ⌘fn↑ / ⌘fn↓               |
+| Edit a cell                         | F2, Enter or typing   | Return or typing          |
+| Cancel an edit                      | Esc                   | Esc                       |
+| Add a row below / above             | Ins / Shift+Ins       | ⌥Return / ⌥⇧Return        |
+| Delete a row                        | Ctrl+Del              | ⌘Delete                   |
+| Copy / paste                        | Ctrl+C / Ctrl+V       | ⌘C / ⌘V                   |
+| Undo / redo                         | Ctrl+Z / Ctrl+Y       | ⌘Z / ⇧⌘Z                  |
+| Move a report up or down (Reports)  | Alt+↑ / Alt+↓         | ⌥↑ / ⌥↓                   |
 
-| Shortcut              | Action                              |
-| --------------------- | ----------------------------------- |
-| Ctrl+O                | Open a budget folder                |
-| Ctrl+I                | Import a .fringe file               |
-| Ctrl+Tab              | Next budget tab                     |
-| Ctrl+J                | Open or close the AI panel          |
-| Ctrl+Enter            | Open the selected row               |
-| Alt+← / Alt+→         | Back / forward                      |
-| Ctrl+PgUp / Ctrl+PgDn | Previous / next category or account |
-| F2, Enter or typing   | Edit a cell                         |
-| Esc                   | Cancel an edit                      |
-| Ins / Shift+Ins       | Add a row below / above             |
-| Ctrl+Del              | Delete a row                        |
-| Ctrl+C / Ctrl+V       | Copy / paste                        |
-| Ctrl+Z / Ctrl+Y       | Undo / redo                         |
-| Alt+↑ / Alt+↓         | Move a report up or down (Reports)  |
+On a Mac keyboard without Page Up / Page Down, Home and End keys, hold fn with ↑ / ↓ / ← / →.
+⌥Return and ⌥⇧Return also add rows on Windows (Alt+Enter / Alt+Shift+Enter), for keyboards
+without an Insert key.
 
 ---
 

@@ -20,7 +20,7 @@ import { isBoolean, usePref } from './prefs';
 import { useOpenComparison } from './report-options';
 import { type Cell, type FooterRow, Grid, type GridColumn, type GridRow } from './Grid';
 import type { BudgetTab, TabsAction } from './tabs';
-import { keys } from '../keys';
+import { isMac, keys } from '../keys';
 
 const TOTALS_COLUMNS: readonly GridColumn[] = [
   { label: 'Acct', num: true, editable: true },
@@ -470,29 +470,30 @@ export function BudgetWorkspace({ tab, dispatch, compare }: Props) {
 
       <footer className="key-hints muted">
         <span>
-          <kbd>Ctrl</kbd>+<kbd>Enter</kbd> open
+          <kbd>{keys('Ctrl+Enter')}</kbd> open
         </span>
         <span>
-          <kbd>Alt</kbd>+<kbd>←</kbd> back
+          <kbd>{keys('Alt+←')}</kbd> back
         </span>
         {category && (
           <span>
-            <kbd>Ctrl</kbd>+<kbd>PgUp</kbd>/<kbd>PgDn</kbd> previous/next {account ? 'account' : 'category'}
+            <kbd>{keys('Ctrl+PgUp')}</kbd>/<kbd>{keys('Ctrl+PgDn')}</kbd> previous/next{' '}
+            {account ? 'account' : 'category'}
           </span>
         )}
         <span>
-          <kbd>F2</kbd> or type to edit
+          <kbd>{isMac ? 'Return' : 'F2'}</kbd> or type to edit
         </span>
         <span>
-          <kbd>Ins</kbd> add row
+          <kbd>{keys('Ins')}</kbd> add row
         </span>
         {account && (
           <span>
-            <kbd>Shift</kbd>/<kbd>Ctrl</kbd>+click select several
+            <kbd>{isMac ? '⇧' : 'Shift'}</kbd>/<kbd>{isMac ? '⌘' : 'Ctrl'}</kbd>+click select several
           </span>
         )}
         <span>
-          <kbd>Ctrl</kbd>+<kbd>Del</kbd> delete
+          <kbd>{keys('Ctrl+Del')}</kbd> delete
         </span>
         <span>Right-click for more</span>
         <span className="status-spacer" />

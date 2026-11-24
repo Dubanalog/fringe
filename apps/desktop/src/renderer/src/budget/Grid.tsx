@@ -298,7 +298,10 @@ export function Grid(props: Props) {
     if (ctrl && key === 'Enter') drillIn();
     else if (ctrl && key === 'Home') move(-Infinity, 0);
     else if (ctrl && key === 'End') move(Infinity, 0);
-    else if (ctrl && key === 'Delete') remove();
+    // A Mac's Delete key is Backspace, so ⌘Delete arrives as Meta+Backspace.
+    else if (ctrl && (key === 'Delete' || (e.metaKey && key === 'Backspace'))) remove();
+    // Macs have no Insert key: Option+Return adds a row below, Option+Shift+Return above.
+    else if (e.altKey && !ctrl && key === 'Enter') insert(e.shiftKey ? 'before' : 'after');
     else if (ctrl && key.toLowerCase() === 'c' && !e.shiftKey) copy();
     else if (ctrl && key.toLowerCase() === 'v' && !e.shiftKey && props.onPaste) void paste();
     else if (ctrl && key.toLowerCase() === 'a' && props.onMark) props.onMark(selectable.map((r) => r.id));
@@ -378,8 +381,8 @@ export function Grid(props: Props) {
     if (row || props.onPaste) items.push('separator');
     if (row) {
       items.push(
-        { label: `Insert ${noun} Above`, shortcut: 'Shift+Ins', onSelect: () => insert('before', row.id) },
-        { label: `Insert ${noun} Below`, shortcut: 'Ins', onSelect: () => insert('after', row.id) },
+        { label: `Insert ${noun} Above`, shortcut: keys('Shift+Ins'), onSelect: () => insert('before', row.id) },
+        { label: `Insert ${noun} Below`, shortcut: keys('Ins'), onSelect: () => insert('after', row.id) },
         'separator',
         {
           label: `Delete ${noun}…`,
@@ -389,7 +392,7 @@ export function Grid(props: Props) {
         },
       );
     } else {
-      items.push({ label: `Add ${noun}`, shortcut: 'Ins', onSelect: () => insert('after', undefined) });
+      items.push({ label: `Add ${noun}`, shortcut: keys('Ins'), onSelect: () => insert('after', undefined) });
     }
     return items;
   };
@@ -582,7 +585,7 @@ export function Grid(props: Props) {
                         );
                       }}
                       onDoubleClick={(e) => {
-                        if (row.total || e.shiftKey || e.ctrlKey) return;
+                        if (row.total || e.shiftKey || e.ctrlKey || e.metaKey) return;
                         if (props.doubleClickOpens && row.drillable) drillIn(row.id);
                         else if (!startEdit({ row: row.id, col })) drillIn(row.id);
                       }}

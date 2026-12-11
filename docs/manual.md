@@ -134,13 +134,20 @@ box the first time. Click More info, then Run anyway.
 
 When no budget is open, the start page offers:
 
-- New budget: type the show's name and click Create.
+- New budget: type the show's name and click Create. Start from, under the name, picks what it
+  starts with: a blank budget, Fringe Life, or any budget on the Recent list. Starting from a
+  budget copies its accounts, figures, fringes, globals and settings (the latest point of its
+  main line), with a fresh history of its own. None of the old budget's changes, versions or
+  branches come along, and the old budget is left as it is. This is the way to start a new show
+  from the sample or from a past show.
 - Open project (Ctrl+O): a budget folder already on this computer.
 - Import .fringe file (Ctrl+I): a budget someone sent you.
 - Convert a budget: one made in another program; the AI converts it (section 12).
 - Open the sample budget: a copy of Fringe Life, a small feature with a few weeks of history,
   versions and branches, to try things on. Each click makes a new copy in your budgets folder,
   yours to change or delete. Its fringe rates are made up: don't copy them into a real budget.
+  Renaming the copy doesn't make it a new budget: its practice history stays with it. To start
+  your own budget from it, use New budget with Start from set to Fringe Life.
 - Recent: the budgets you've opened lately.
 
 The first time you start Fringe, Fringe Life is already in your budgets folder and on the
@@ -153,13 +160,15 @@ Ctrl+Tab moves between them, and double-clicking a tab (or F2) renames the budge
 
 Each budget is a folder, by default in `Documents/Fringe Budgets`. The folder holds the budget,
 its full history, PDFs of saved versions and its knowledge files (section 11). You can copy,
-back up or move the folder and open it again with Open project.
+back up or move the folder and open it again with Open project. A copied folder is the same
+budget, history and all; to start a new budget from it, use Start from instead.
 
 The bar at the bottom of the window shows whether the budget is saved, with two buttons:
 
 - Show Folder opens the budget's folder.
 - Export… saves the whole budget as one `.fringe` file, to send to someone or keep as a
-  backup. They open it with Import .fringe file.
+  backup. They open it with Import .fringe file. It holds the full history, versions and
+  branches, as does a copied folder.
 
 ### Saving
 
@@ -498,7 +507,10 @@ Click a point for what you can do with it:
 - Edit details…, or Delete version…. Deleting a version doesn't delete any changes, only
   the bookmark.
 - Copy to new budget…: a separate budget, in its own tab and folder, starting from this
-  point. Name it, and it carries its history with it.
+  point. Name it. It starts with a clean history: none of this budget's changes, versions or
+  branches come with it, only a first entry saying what it was copied from. Use it to copy an
+  older point or a branch; to start from a budget's latest, New budget's Start from does the
+  same from the start page (section 2). Copying the folder instead keeps the whole history.
 
 ![The menu for the main line's Latest point, with Save a version, then start a branch…](images/versions-menu.png)
 

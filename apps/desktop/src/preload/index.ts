@@ -16,6 +16,7 @@ const api: FringeApi = {
   openProject: () => ipcRenderer.invoke(IpcChannel.openProject),
   openRecentProject: (path) => ipcRenderer.invoke(IpcChannel.openRecentProject, path),
   openSampleProject: () => ipcRenderer.invoke(IpcChannel.openSampleProject),
+  templateHistory: (source) => ipcRenderer.invoke(IpcChannel.templateHistory, source),
   saveProject: (path, budget, events, branches) =>
     ipcRenderer.invoke(IpcChannel.saveProject, path, budget, events, branches),
   closeProject: (path) => ipcRenderer.invoke(IpcChannel.closeProject, path),

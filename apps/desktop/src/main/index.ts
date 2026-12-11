@@ -24,6 +24,7 @@ import {
   type NativeThemeSource,
   type McpStatus,
   type OpenProjectResult,
+  type TemplateResult,
   type SaveReportResult,
   type ToolReply,
   KEY_PROVIDERS,
@@ -93,6 +94,8 @@ import {
   openProject,
   openSampleProject,
   projectsRoot,
+  SAMPLE_SOURCE,
+  templateHistory,
   recentProjects,
   saveProject,
   writeAtomic,
@@ -250,6 +253,18 @@ function registerProjectIpc(): void {
       return { ok: true, ...(await openSampleProject()) };
     } catch (err) {
       return { ok: false, error: err instanceof Error ? err.message : 'Could not make the sample budget.' };
+    }
+  });
+
+  // A budget to start a new one from: the sample, or one on the Recent list (only those).
+  ipcMain.handle(IpcChannel.templateHistory, async (_event, source: unknown): Promise<TemplateResult> => {
+    try {
+      if (source !== SAMPLE_SOURCE && !(await recentProjects()).some((r) => r.path === source)) {
+        throw new Error('That budget is not on the Recent list.');
+      }
+      return { ok: true, history: await templateHistory(source as string) };
+    } catch (err) {
+      return { ok: false, error: err instanceof Error ? err.message : 'Could not read that budget.' };
     }
   });
 

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { type BudgetTab, tabTitle } from './tabs';
 
 interface Props {
@@ -111,8 +111,21 @@ function TabName(props: { name: string; done(name: string | null): void }) {
     const name = draft.trim();
     end(name && name !== props.name ? name : null);
   };
+  // A new copy's name is opened from a menu, and the menu closing, or the new tab's page opening,
+  // can take the focus back. So it takes the focus once that has settled, and a blur before then
+  // doesn't end it: the name is always ready to type over.
+  const input = useRef<HTMLInputElement>(null);
+  const ready = useRef(false);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      input.current?.focus();
+      ready.current = true;
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
   return (
     <input
+      ref={input}
       className="tab-name-input"
       aria-label="Budget name"
       value={draft}
@@ -123,7 +136,9 @@ function TabName(props: { name: string; done(name: string | null): void }) {
       onClick={(e) => e.stopPropagation()}
       onDoubleClick={(e) => e.stopPropagation()}
       onChange={(e) => setDraft(e.target.value)}
-      onBlur={finish}
+      onBlur={() => {
+        if (ready.current) finish();
+      }}
       onKeyDown={(e) => {
         e.stopPropagation();
         if (e.key === 'Enter') finish();

@@ -3163,6 +3163,19 @@ button.tag-name {
 .start-new-row .btn {
   padding: 8px 20px;
 }
+.start-from {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+.start-from select.text-input {
+  flex: 1;
+  max-width: 320px;
+  padding: 5px 8px;
+}
 .start-hint {
   margin: 6px 0 0;
   color: var(--text-muted);

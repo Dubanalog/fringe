@@ -154,6 +154,33 @@ async function writeSampleProject(): Promise<string> {
 /** Opens a project folder: its budget and its history as it was left. */
 export async function openProject(folder: string): Promise<OpenedProject> {
   const path = resolve(folder);
+  const { project, history, warning, known } = await readProject(path);
+  await mkdir(join(path, 'history', 'objects'), { recursive: true });
+  await mergeDocuments(path);
+  allowed.set(path, { known, queue: Promise.resolve(), name: project.name });
+  await addRecent(path, project.name);
+  return { path, project, history, warning, isNew: false };
+}
+
+/**
+ * A budget to start a new one from, on the start page: the sample, or a recent project's history,
+ * read without opening the project (nothing is written to its folder and it isn't made recent).
+ */
+export async function templateHistory(source: string): Promise<BudgetHistory> {
+  if (source === SAMPLE_SOURCE) return sampleHistory();
+  return (await readProject(resolve(source))).history;
+}
+
+/** The start page's name for the sample budget as a budget to start from. */
+export const SAMPLE_SOURCE = 'sample';
+
+/** Reads a project folder: its project.json and its history (or budget.json, if that's unreadable). */
+async function readProject(path: string): Promise<{
+  project: ProjectFile;
+  history: BudgetHistory;
+  warning: string | null;
+  known: Set<string>;
+}> {
   let project: ProjectFile;
   try {
     project = readProjectFile(JSON.parse(await readFile(join(path, 'project.json'), 'utf8')));
@@ -168,10 +195,8 @@ export async function openProject(folder: string): Promise<OpenedProject> {
   }
 
   const objects = join(path, 'history', 'objects');
-  await mkdir(objects, { recursive: true });
-  const known = new Set(
-    (await readdir(objects)).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)),
-  );
+  const names = await readdir(objects).catch(() => [] as string[]);
+  const known = new Set(names.filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)));
   const texts = new Map<string, string>();
   await Promise.all(
     [...known].map(async (k) => texts.set(k, await readFile(join(objects, `${k}.json`), 'utf8'))),
@@ -203,10 +228,7 @@ export async function openProject(folder: string): Promise<OpenedProject> {
     history = startHistory(budget, 'Opened');
     if (await exists(log)) warning = "This project's history couldn't be read, so it starts again from here.";
   }
-  await mergeDocuments(path);
-  allowed.set(path, { known, queue: Promise.resolve(), name: project.name });
-  await addRecent(path, project.name);
-  return { path, project, history, warning, isNew: false };
+  return { project, history, warning, known };
 }
 
 /**

@@ -21,6 +21,7 @@ export const IpcChannel = {
   openProject: 'project:open',
   openRecentProject: 'project:open-recent',
   openSampleProject: 'project:open-sample',
+  templateHistory: 'project:template',
   saveProject: 'project:save',
   closeProject: 'project:close',
   recentProjects: 'project:recent',
@@ -105,6 +106,11 @@ export interface FringeApi {
   openRecentProject(path: string): Promise<OpenProjectResult>;
   /** Writes a fresh copy of the sample budget (Fringe Life) to the projects folder and opens it. */
   openSampleProject(): Promise<OpenProjectResult>;
+  /**
+   * The history of a budget to start a new one from: `'sample'` (Fringe Life) or a recent project's
+   * path. Reads it without opening it.
+   */
+  templateHistory(source: string): Promise<TemplateResult>;
   /** Writes new history events, the main line (budget.json) and changed branch files to an open project. */
   saveProject(path: string, budget: Budget, events: HistoryEvent[], branches?: BranchFiles): Promise<void>;
   closeProject(path: string): Promise<void>;
@@ -355,6 +361,8 @@ export interface OpenedProject {
 }
 
 export type OpenProjectResult = ({ ok: true } & OpenedProject) | { ok: false; error: string };
+
+export type TemplateResult = { ok: true; history: BudgetHistory } | { ok: false; error: string };
 
 export type ExportProjectResult = { ok: true; file: string } | { ok: false; error: string };
 

@@ -2,10 +2,13 @@ import {
   type Budget,
   DEFAULT_BUDGET_SETTINGS,
   MAIN_BRANCH,
+  forkBudget,
+  startFrom,
   isEditable,
   saveVersion,
 } from '@fringe/budget-engine';
 import { describe, expect, it } from 'vitest';
+import { sampleHistory } from '../../../main/sample-budget';
 import { type TabsState, initialTabs, tabTitle, tabsReducer } from './tabs';
 
 function budget(id: string): Budget {
@@ -154,5 +157,52 @@ describe('branches in a tab', () => {
     expect(tab(tabsReducer(s, { type: 'renameBranch', id: 'p', branchId: MAIN_BRANCH, name: 'X' }))).toBe(
       tab(s),
     );
+  });
+
+  it('starts a copy (Copy to new budget) with a clean history', () => {
+    // Fringe Life, as the app ships it: weeks of changes, versions and branches.
+    const source = sampleHistory();
+    expect(source.entries.length).toBeGreaterThan(10);
+    expect(source.versions.length).toBeGreaterThan(1);
+    const s = tabsReducer(initialTabs, {
+      type: 'open',
+      budget: source.entries[source.current]!.budget,
+      history: source,
+      project: '/p/Fringe Life',
+    });
+    const from = s.tabs[0]!;
+
+    // What App.tsx's copyToNew does, from the latest point.
+    const copy = forkBudget(from.history, 'Will Budget #1', null);
+    const t = tabsReducer(s, { type: 'open', budget: copy, project: '/p/Will Budget #1', label: 'Copied from Fringe Life' });
+    const tab = t.tabs.find((x) => x.id === copy.id)!;
+
+    expect(tab.history.entries.map((e) => e.label)).toEqual(['Copied from Fringe Life']);
+    expect(tab.history.versions).toEqual([]);
+    expect(tab.history.branches.map((b) => b.id)).toEqual([MAIN_BRANCH]);
+    // Everything written to the new folder is that one entry.
+    expect(tab.unsaved.filter((e) => e.type === 'change')).toHaveLength(1);
+    expect(tab.unsaved.filter((e) => e.type === 'version' || e.type === 'branch')).toEqual([]);
+    // The figures come along.
+    expect(tab.budget.categories).toEqual(from.budget.categories);
+  });
+
+  it('starts a new budget from the sample (Start from) with a clean history', () => {
+    const sample = sampleHistory();
+    const budget = startFrom(sample, 'Will Budget #1');
+    const s = tabsReducer(initialTabs, {
+      type: 'open',
+      budget,
+      project: '/p/Will Budget #1',
+      label: `Started from ${budget.forkedFrom!.budgetName}`,
+    });
+    const tab = s.tabs[0]!;
+    expect(tab.budget.name).toBe('Will Budget #1');
+    expect(tab.history.entries.map((e) => e.label)).toEqual(['Started from Fringe Life']);
+    expect(tab.history.versions).toEqual([]);
+    expect(tab.history.branches.map((b) => b.id)).toEqual([MAIN_BRANCH]);
+    // The main line's latest point, not wherever the sample was left.
+    const main = sample.branches.find((b) => b.id === MAIN_BRANCH)!;
+    expect(budget.forkedFrom!.entryId).toBe(main.head);
   });
 });

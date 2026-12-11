@@ -22,6 +22,7 @@ import {
   currentPath,
   deleteVersion,
   forkBudget,
+  startFrom,
   copyName,
   versionFileName,
   goTo,
@@ -377,6 +378,25 @@ describe('history', () => {
     const fork = forkBudget(h, 'Option B', null, 't1');
     expect(fork.id).not.toBe(budget.id);
     expect(fork.forkedFrom).toEqual({ budgetId: 'b', budgetName: 'b', entryId: h.entries[0]!.id, at: 't1' });
+  });
+
+  it("names a copy's source as the budget is called now, even from before a rename", () => {
+    const h0 = startHistory(budget, 'Opened', 't0');
+    const h = recordChange(h0, { ...budget, name: 'Will Budget' }, 'Renamed to Will Budget', 't1');
+    const fork = forkBudget(h, 'Option B', h.entries[0]!.id, 't2');
+    expect(fork.forkedFrom?.budgetName).toBe('Will Budget');
+    expect(fork.forkedFrom?.entryId).toBe(h.entries[0]!.id);
+  });
+
+  it("starts a budget from another's main line, whatever point it was left on", () => {
+    const h0 = startHistory(budget, 'Opened', 't0');
+    const h1 = recordChange(h0, { ...budget }, 'Edited', 't1');
+    // Left on an older point.
+    const h = goTo(h1, h1.entries[0]!.id);
+    expect(h.current).toBe(0);
+    const fresh = startFrom(h, 'Will Budget #1', 't4');
+    expect(fresh.name).toBe('Will Budget #1');
+    expect(fresh.forkedFrom?.entryId).toBe(h1.entries[1]!.id);
   });
 
   it('names copies without piling up "(copy)"', () => {

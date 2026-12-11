@@ -7,6 +7,7 @@ import {
   copyName,
   findBranch,
   forkBudget,
+  startFrom,
   formatMoney,
   MAIN_BRANCH,
   mainBudget,
@@ -15,6 +16,7 @@ import {
   runTool,
   runVersionTool,
 } from '@fringe/budget-engine';
+import { startSources } from './start-sources';
 import { type DragEvent, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import {
   APPROVE_CALL,
@@ -402,6 +404,29 @@ export function App() {
     }
   }, []);
 
+  /**
+   * A new budget from the start page: blank, or started from another budget (the sample or a
+   * recent one), which gives a copy of its main line with none of its history.
+   */
+  const startBudget = async (name: string, source: string | null) => {
+    if (!source) {
+      await openInNewProject(newBudget(name), 'Created');
+      return;
+    }
+    // An open budget is copied as it is in its tab, unsaved changes and all.
+    let history = state.tabs.find((t) => t.project === source)?.history;
+    if (!history) {
+      const result = await window.fringe.templateHistory(source);
+      if (!result.ok) {
+        setOpenError(`Couldn't read that budget: ${result.error}`);
+        return;
+      }
+      history = result.history;
+    }
+    const budget = startFrom(history, name);
+    await openInNewProject(budget, `Started from ${budget.forkedFrom!.budgetName}`);
+  };
+
   // The tab whose name is being edited (double-click, F2, or a new copy, ready to name).
   const [renamingTab, setRenamingTab] = useState<string | null>(null);
   const renameBudget = (tab: BudgetTab, name: string) =>
@@ -727,7 +752,7 @@ export function App() {
           ) : (
             <StartView
               error={openError}
-              onNew={(name) => void openInNewProject(newBudget(name), 'Created')}
+              onNew={(name, source) => void startBudget(name, source)}
               onOpen={() => void openProject()}
               onOpenRecent={(path) => void window.fringe.openRecentProject(path).then(opened)}
               onImport={() => void openFringeFile()}
@@ -932,7 +957,8 @@ function StartView({
   onSample,
 }: {
   error: string | null;
-  onNew(name: string): void;
+  /** `source` is a budget to start from: `'sample'`, a recent project's path, or null for blank. */
+  onNew(name: string, source: string | null): void;
   onOpen(): void;
   onOpenRecent(path: string): void;
   /** Opens a .fringe file. */
@@ -943,11 +969,14 @@ function StartView({
   onSample(): void;
 }) {
   const [name, setName] = useState('');
+  const [source, setSource] = useState('');
   const nameInput = useRef<HTMLInputElement>(null);
   const [recent, setRecent] = useState<RecentProject[]>([]);
   useEffect(() => {
     void window.fringe.recentProjects().then(setRecent);
   }, []);
+  const sources = startSources(recent);
+  const from = sources.find((s) => s.value === source);
   const forget = (path: string) =>
     void window.fringe.forgetRecentProject(path).then(() => window.fringe.recentProjects().then(setRecent));
 
@@ -966,7 +995,7 @@ function StartView({
           className="start-new"
           onSubmit={(e) => {
             e.preventDefault();
-            if (name.trim()) onNew(name.trim());
+            if (name.trim()) onNew(name.trim(), from?.value ?? null);
             else nameInput.current?.focus();
           }}
         >
@@ -986,7 +1015,27 @@ function StartView({
               Create
             </button>
           </div>
-          <p className="start-hint">A project folder, saved as you work.</p>
+          <div className="start-from">
+            <label htmlFor="new-budget-from">Start from</label>
+            <select
+              id="new-budget-from"
+              className="text-input"
+              value={source}
+              onChange={(e) => setSource(e.target.value)}
+            >
+              <option value="">A blank budget</option>
+              {sources.map((s) => (
+                <option key={s.value} value={s.value}>
+                  {s.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <p className="start-hint">
+            {from
+              ? `A copy of ${from.name}'s accounts, figures and fringes, with a fresh history of its own. ${from.name} stays as it is.`
+              : 'A project folder, saved as you work.'}
+          </p>
         </form>
 
         <div className="start-tiles">
@@ -1006,7 +1055,7 @@ function StartView({
           </button>
           <button type="button" className="start-tile" onClick={onSample}>
             <strong>Open the sample budget</strong>
-            <span>Fringe Life, a small feature to try things on, with made-up rates</span>
+            <span>Fringe Life, to try things on: made-up rates and practice history</span>
           </button>
         </div>
 

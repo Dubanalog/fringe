@@ -354,12 +354,23 @@ export function forkBudget(
   if (!from) throw new Error(`No history entry ${entryId}`);
   // A copy is its own budget, not the imported file, so it drops `source`.
   const { source: _source, ...rest } = from.budget;
+  // Named as the budget is called now, even when copied from a point before it was renamed.
+  const budgetName = history.entries[history.current]?.budget.name ?? from.budget.name;
   return {
     ...rest,
     id: newId(),
     name,
-    forkedFrom: { budgetId: from.budget.id, budgetName: from.budget.name, entryId: from.id, at },
+    forkedFrom: { budgetId: from.budget.id, budgetName, entryId: from.id, at },
   };
+}
+
+/**
+ * A new budget started from another one (the start page's "Start from"): a copy of the latest
+ * point of its main line, whatever point it was left on, with none of its history.
+ */
+export function startFrom(history: BudgetHistory, name: string, at = new Date().toISOString()): Budget {
+  const main = findBranch(history, MAIN_BRANCH);
+  return forkBudget(history, name, main?.head ?? null, at);
 }
 
 /**
